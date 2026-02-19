@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisaTrack — Live Schengen Appointments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#0a1628; --navy2:#112240; --gold:#c9a84c; --gold2:#f0c96b;
+    --cream:#f8f4ee; --text:#1a2640; --muted:#6b7a99;
+    --green:#27ae7a; --red:#e05252; --white:#ffffff;
+    --border:rgba(201,168,76,0.2); --card-shadow:0 8px 40px rgba(10,22,40,0.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,22,40,0.96);backdrop-filter:blur(12px);
+    padding:16px 40px;display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid rgba(201,168,76,0.15);}
+  .logo{font-family:'Playfair Display',serif;color:var(--gold);font-size:22px;letter-spacing:.5px;}
+  .logo span{color:var(--white);}
+  .nav-links{display:flex;gap:28px;}
+  .nav-links a{color:rgba(255,255,255,0.65);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s;}
+  .nav-links a:hover{color:var(--gold);}
+  .nav-cta{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy)!important;padding:8px 20px;border-radius:6px;font-weight:600!important;}
+
+  .hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 60%,#1a3a5c 100%);
+    padding:130px 40px 70px;text-align:center;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(201,168,76,0.08) 0%,transparent 70%);}
+
+  /* LOCATION BANNER */
+  .location-banner{
+    display:inline-flex;align-items:center;gap:10px;
+    background:rgba(255,255,255,0.07);border:1px solid rgba(201,168,76,0.25);
+    border-radius:100px;padding:10px 22px;font-size:13px;color:rgba(255,255,255,0.75);
+    margin-bottom:22px;animation:fadeUp .6s ease both;min-height:44px;
+  }
+  .spinner-inline{width:16px;height:16px;border:2px solid rgba(201,168,76,0.3);border-top-color:var(--gold);
+    border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0;}
+  .loc-flag{font-size:22px;line-height:1;}
+  .loc-text strong{color:var(--gold2);display:block;font-size:14px;font-weight:600;}
+  .loc-text span{color:rgba(255,255,255,0.5);font-size:12px;}
+
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;
+    background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.3);
+    color:var(--gold2);padding:6px 16px;border-radius:100px;font-size:12px;font-weight:600;
+    letter-spacing:1.5px;text-transform:uppercase;margin-bottom:20px;animation:fadeUp .6s .05s ease both;}
+  .pulse-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 1.4s infinite;}
+
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes modalIn{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  @keyframes bounceIn{from{transform:scale(0)}to{transform:scale(1)}}
+
+  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,58px);
+    color:var(--white);line-height:1.15;max-width:700px;margin:0 auto 14px;animation:fadeUp .6s .1s ease both;}
+  .hero h1 em{color:var(--gold);font-style:normal;}
+  .hero p{color:rgba(255,255,255,.5);font-size:16px;max-width:480px;
+    margin:0 auto 40px;line-height:1.7;animation:fadeUp .6s .2s ease both;}
+
+  .search-container{max-width:660px;margin:0 auto;position:relative;animation:fadeUp .6s .3s ease both;}
+  .search-bar{width:100%;background:rgba(255,255,255,.07);border:1.5px solid rgba(201,168,76,.3);
+    border-radius:16px;padding:18px 60px 18px 56px;font-family:'DM Sans',sans-serif;
+    font-size:16px;color:var(--white);outline:none;transition:all .3s;backdrop-filter:blur(10px);}
+  .search-bar::placeholder{color:rgba(255,255,255,.4);}
+  .search-bar:focus{border-color:var(--gold);background:rgba(255,255,255,.1);box-shadow:0 0 0 4px rgba(201,168,76,.1);}
+  .search-icon{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:rgba(201,168,76,.7);font-size:20px;}
+  .search-clear{position:absolute;right:18px;top:50%;transform:translateY(-50%);
+    background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:18px;display:none;}
+  .search-clear:hover{color:var(--gold);}
+
+  .stats-row{display:flex;justify-content:center;gap:40px;padding:20px 40px 0;animation:fadeUp .6s .4s ease both;}
+  .stat{color:rgba(255,255,255,.5);font-size:13px;}
+  .stat strong{color:var(--gold);font-size:20px;display:block;font-family:'Playfair Display',serif;}
+
+  .main{padding:56px 40px;max-width:1200px;margin:0 auto;}
+
+  /* RECOMMENDATION STRIP */
+  .rec-strip{display:none;background:linear-gradient(135deg,var(--navy),#1a3a5c);
+    border-radius:20px;padding:28px 32px;margin-bottom:40px;
+    border:1px solid rgba(201,168,76,0.2);position:relative;overflow:hidden;animation:slideIn .5s ease both;}
+  .rec-strip::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;
+    background:radial-gradient(circle,rgba(201,168,76,.1) 0%,transparent 70%);}
+  .rec-strip.visible{display:block;}
+  .rec-head{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+  .rec-flag-xl{font-size:40px;}
+  .rec-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--white);}
+  .rec-subtitle{font-size:13px;color:rgba(255,255,255,.45);margin-top:3px;}
+  .rec-grid{display:flex;flex-wrap:wrap;gap:10px;}
+  .rec-btn{display:flex;align-items:center;gap:9px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(201,168,76,.2);
+    border-radius:12px;padding:10px 16px;cursor:pointer;transition:all .25s;color:var(--white);}
+  .rec-btn:hover{background:rgba(201,168,76,.15);border-color:var(--gold);}
+  .rec-btn.star{background:rgba(201,168,76,.15);border-color:rgba(201,168,76,.4);}
+  .rec-btn .rbflag{font-size:20px;}
+  .rec-btn .rbname{font-size:14px;font-weight:600;}
+  .rec-btn .rbslots{font-size:11px;color:var(--gold2);margin-top:1px;}
+  .rec-why{font-size:12px;color:rgba(255,255,255,.3);margin-top:16px;line-height:1.6;}
+
+  /* ALPHA NAV */
+  .section-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+  .alpha-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:28px;}
+  .alpha-btn{width:36px;height:36px;border-radius:8px;border:1.5px solid rgba(10,22,40,.12);
+    background:var(--white);color:var(--text);font-size:13px;font-weight:600;
+    cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+  .alpha-btn:hover,.alpha-btn.active{background:var(--navy);border-color:var(--navy);color:var(--white);}
+  .alpha-btn.has-country{border-color:var(--gold);color:var(--gold);}
+  .alpha-btn.has-country:hover,.alpha-btn.has-country.active{background:var(--gold);border-color:var(--gold);color:var(--navy);}
+
+  /* COUNTRY GRID */
+  .country-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:56px;}
+  .country-card{background:var(--white);border-radius:16px;padding:20px;cursor:pointer;
+    border:1.5px solid transparent;transition:all .25s;box-shadow:0 2px 12px rgba(10,22,40,.06);
+    position:relative;overflow:hidden;animation:cardIn .4s ease both;}
+  .country-card:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:var(--card-shadow);}
+  .country-card.selected{border-color:var(--navy);background:var(--navy);}
+  .country-card.near-you{border-color:rgba(201,168,76,.5);box-shadow:0 4px 20px rgba(201,168,76,.15);}
+  .near-badge{position:absolute;top:10px;right:10px;
+    background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);
+    font-size:9px;font-weight:800;letter-spacing:.5px;padding:3px 8px;border-radius:20px;}
+  .flag{font-size:32px;margin-bottom:10px;display:block;}
+  .country-name{font-weight:600;font-size:15px;color:var(--text);}
+  .country-card.selected .country-name{color:var(--white);}
+  .slots-indicator{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;margin-top:6px;padding:3px 8px;border-radius:20px;}
+  .slots-high{background:#e8f8f0;color:#1a9e6b;}
+  .slots-low{background:#fff3e8;color:#e0833a;}
+  .slots-none{background:#fef0f0;color:#e05252;}
+  .avail-dot{width:6px;height:6px;border-radius:50%;}
+  .dot-high{background:#27ae7a;}.dot-low{background:#e0833a;}.dot-none{background:#e05252;}
+  .no-results{grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);font-size:16px;}
+
+  /* PANEL */
+  .appointment-panel{display:none;background:var(--white);border-radius:24px;padding:40px;
+    box-shadow:var(--card-shadow);margin-bottom:56px;border:1px solid var(--border);animation:slideIn .4s ease;}
+  .appointment-panel.visible{display:block;}
+  .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+  .panel-country-info{display:flex;align-items:center;gap:14px;}
+  .panel-flag{font-size:40px;}
+  .panel-country-name{font-family:'Playfair Display',serif;font-size:26px;color:var(--navy);}
+  .panel-subtitle{color:var(--muted);font-size:14px;margin-top:2px;}
+  .close-panel{background:none;border:none;cursor:pointer;color:var(--muted);font-size:22px;
+    width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+  .close-panel:hover{background:#f5f5f5;color:var(--navy);}
+
+  /* LOADING */
+  .loading-state{text-align:center;padding:60px 20px;}
+  .loading-spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--gold);
+    border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 20px;}
+  .loading-text{color:var(--muted);font-size:15px;}
+  .loading-text strong{color:var(--navy);display:block;font-size:17px;margin-bottom:8px;}
+  .loading-steps{margin-top:20px;display:flex;flex-direction:column;gap:7px;}
+  .ls{font-size:12px;color:rgba(107,122,153,.4);transition:color .4s;}
+  .ls.active{color:var(--gold);}
+  .ls.done{color:var(--green);}
+
+  /* APPOINTMENTS */
+  .appointments-content{display:none;}
+  .appointments-content.visible{display:block;}
+  .appts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+  .appt-card{border:1.5px solid rgba(10,22,40,.1);border-radius:16px;padding:24px;cursor:pointer;
+    transition:all .25s;position:relative;overflow:hidden;}
+  .appt-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:4px;background:var(--gold);border-radius:4px 0 0 4px;}
+  .appt-card:hover{border-color:var(--gold);box-shadow:0 4px 20px rgba(201,168,76,.15);transform:translateY(-2px);}
+  .appt-card.selected{border-color:var(--navy);background:rgba(10,22,40,.03);}
+  .appt-card.selected::before{background:var(--navy);}
+  .appt-date{font-family:'Playfair Display',serif;font-size:20px;color:var(--navy);margin-bottom:6px;}
+  .appt-time{font-size:24px;font-weight:700;color:var(--gold);margin-bottom:8px;}
+  .appt-meta{font-size:13px;color:var(--muted);}
+  .appt-meta span{display:block;margin-bottom:2px;}
+  .appt-tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-top:10px;}
+  .tag-avail{background:#e8f8f0;color:#1a9e6b;}
+  .tag-limit{background:#fff3e8;color:#e0833a;}
+  .more-hint{text-align:center;padding:16px;background:linear-gradient(135deg,var(--navy),#1a3a5c);
+    border-radius:12px;color:rgba(255,255,255,.7);font-size:14px;margin-bottom:24px;}
+  .more-hint strong{color:var(--gold);}
+  .panel-actions{display:flex;gap:12px;}
+
+  /* BUTTONS */
+  .btn{padding:14px 28px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:all .25s;}
+  .btn-primary{background:linear-gradient(135deg,var(--navy),#1a3a5c);color:var(--white);flex:1;}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(10,22,40,.3);}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+  .btn-notify{background:transparent;border:1.5px solid var(--gold);color:var(--gold);padding:14px 20px;}
+  .btn-notify:hover{background:var(--gold);color:var(--navy);}
+
+  /* MODALS */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,22,40,.75);
+    backdrop-filter:blur(8px);z-index:200;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--white);border-radius:28px;padding:40px;width:100%;max-width:520px;
+    max-height:90vh;overflow-y:auto;animation:modalIn .35s cubic-bezier(.34,1.56,.64,1) both;position:relative;}
+  .modal-close{position:absolute;top:20px;right:20px;background:none;border:none;font-size:22px;
+    cursor:pointer;color:var(--muted);width:36px;height:36px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;transition:all .2s;}
+  .modal-close:hover{background:#f5f5f5;color:var(--navy);}
+  .mstep{display:none;}
+  .mstep.active{display:block;}
+  .modal-icon{font-size:40px;margin-bottom:16px;}
+  .modal-title{font-family:'Playfair Display',serif;font-size:26px;color:var(--navy);margin-bottom:8px;}
+  .modal-sub{color:var(--muted);font-size:15px;margin-bottom:28px;line-height:1.6;}
+
+  /* CALENDAR */
+  .cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+  .cal-nav{background:none;border:1.5px solid rgba(10,22,40,.12);border-radius:8px;width:36px;height:36px;
+    cursor:pointer;color:var(--text);font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+  .cal-nav:hover{border-color:var(--gold);color:var(--gold);}
+  .cal-month-label{font-weight:700;font-size:16px;color:var(--navy);}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cal-dname{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:8px 0;letter-spacing:1px;}
+  .cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;
+    font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;position:relative;}
+  .cal-day.empty{cursor:default;}
+  .cal-day.past{color:rgba(10,22,40,.25);cursor:not-allowed;}
+  .cal-day.avail:hover{background:rgba(201,168,76,.15);color:var(--gold);}
+  .cal-day.has-appt{background:rgba(39,174,122,.1);color:var(--green);font-weight:700;}
+  .cal-day.has-appt::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--green);}
+  .cal-day.selected{background:var(--navy)!important;color:var(--white)!important;}
+  .cal-day.today{border:1.5px solid var(--gold);color:var(--gold);font-weight:700;}
+  .time-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+  .tslot{padding:10px;border:1.5px solid rgba(10,22,40,.1);border-radius:10px;text-align:center;
+    font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--text);}
+  .tslot:hover{border-color:var(--gold);color:var(--gold);}
+  .tslot.selected{background:var(--navy);border-color:var(--navy);color:var(--white);}
+  .tslot.unavail{opacity:.3;cursor:not-allowed;text-decoration:line-through;}
+
+  /* PRICING */
+  .price-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:24px;}
+  .pcard{border:1.5px solid rgba(10,22,40,.1);border-radius:16px;padding:20px;text-align:center;
+    cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+  .pcard:hover{border-color:var(--gold);transform:translateY(-2px);}
+  .pcard.selected{border-color:var(--navy);background:var(--navy);color:var(--white);}
+  .pcard.popular::before{content:'BEST';position:absolute;top:10px;right:-14px;
+    background:var(--gold);color:var(--navy);font-size:9px;font-weight:800;letter-spacing:1px;padding:3px 24px;transform:rotate(35deg);}
+  .plabel{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:8px;}
+  .pcard.selected .plabel{color:rgba(255,255,255,.6);}
+  .pamount{font-family:'Playfair Display',serif;font-size:28px;color:var(--navy);margin-bottom:4px;}
+  .pcard.selected .pamount{color:var(--gold);}
+  .pdesc{font-size:12px;color:var(--muted);}
+  .pcard.selected .pdesc{color:rgba(255,255,255,.6);}
+
+  /* FORM */
+  .fgroup{margin-bottom:16px;}
+  .flabel{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:6px;display:block;}
+  .finput{width:100%;padding:12px 16px;border:1.5px solid rgba(10,22,40,.12);border-radius:10px;
+    font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);background:var(--white);outline:none;transition:all .2s;}
+  .finput:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.1);}
+  .finput::placeholder{color:var(--muted);}
+  .ntabs{display:flex;gap:8px;margin-bottom:16px;}
+  .ntab{flex:1;padding:10px;border:1.5px solid rgba(10,22,40,.1);border-radius:10px;text-align:center;
+    font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--muted);}
+  .ntab.active{border-color:var(--navy);background:var(--navy);color:var(--white);}
+
+  /* SUCCESS */
+  .ok-icon{width:80px;height:80px;background:linear-gradient(135deg,var(--green),#1a9e6b);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 20px;
+    animation:bounceIn .5s cubic-bezier(.34,1.56,.64,1);}
+  .sdetails{background:#f8f4ee;border-radius:12px;padding:16px;margin-bottom:24px;font-size:14px;}
+  .srow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(10,22,40,.08);}
+  .srow:last-child{border:none;}
+  .srow span:first-child{color:var(--muted);}
+  .srow span:last-child{font-weight:600;color:var(--navy);}
+  .step-dots{display:flex;align-items:center;gap:8px;margin-bottom:28px;}
+  .sdot{width:8px;height:8px;border-radius:50%;background:rgba(10,22,40,.15);transition:all .3s;}
+  .sdot.active{background:var(--gold);width:24px;border-radius:4px;}
+  .sdot.done{background:var(--green);}
+
+  /* NOTIFY FEATURES */
+  .nfeats{margin-bottom:24px;}
+  .nfeat{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid rgba(10,22,40,.06);}
+  .nfeat:last-child{border:none;}
+  .nfeat-icon{font-size:20px;}
+  .nfeat-label{font-weight:600;font-size:14px;color:var(--navy);margin-bottom:2px;}
+  .nfeat-desc{font-size:13px;color:var(--muted);}
+
+  /* GEO TOAST */
+  .geo-toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(100px);
+    background:var(--navy);border:1px solid rgba(201,168,76,.3);border-radius:100px;
+    padding:12px 24px;display:flex;align-items:center;gap:10px;color:var(--white);font-size:14px;
+    box-shadow:0 12px 40px rgba(10,22,40,.4);z-index:300;transition:transform .5s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;}
+  .geo-toast.show{transform:translateX(-50%) translateY(0);}
+  .geo-toast strong{color:var(--gold2);}
+
+  @media(max-width:768px){
+    nav{padding:14px 20px;} .nav-links{display:none;}
+    .hero{padding:100px 20px 60px;} .main{padding:40px 20px;}
+    .appts-grid{grid-template-columns:1fr;} .price-grid{grid-template-columns:1fr;}
+    .modal{padding:28px 20px;} .panel-actions{flex-direction:column;} .stats-row{gap:24px;}
+  }
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-thumb{background:rgba(10,22,40,.15);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Visa<span>Track</span></div>
+  <div class="nav-links">
+    <a href="#">Schengen</a>
+    <a href="#">Other Visas</a>
+    <a href="#">How It Works</a>
+    <a href="#" class="nav-cta">Sign In</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <!-- Dynamic location banner -->
+  <div class="location-banner" id="locBanner">
+    <div class="spinner-inline" id="locSpinner"></div>
+    <span id="locDetText" style="color:rgba(255,255,255,.45);font-style:italic;">Detecting your location...</span>
+    <span class="loc-flag" id="locFlagEl" style="display:none;"></span>
+    <div class="loc-text" id="locTextEl" style="display:none;">
+      <strong id="locCountry"></strong>
+      <span id="locCity"></span>
+    </div>
+  </div>
+
+  <div class="hero-badge">
+    <div class="pulse-dot"></div>
+    Live Appointment Tracking
+  </div>
+  <h1>Find Available <em>Schengen Visa</em> Appointments</h1>
+  <p>Real-time slot monitoring across all Schengen countries. We detect your location and show the best slots for you.</p>
+
+  <div class="search-container">
+    <span class="search-icon">🔍</span>
+    <input type="text" class="search-bar" id="countrySearch" placeholder="Search a country — e.g. France, Germany..." autocomplete="off">
+    <button class="search-clear" id="searchClear">✕</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><strong>26</strong>Countries</div>
+    <div class="stat"><strong>Live</strong>Updates</div>
+    <div class="stat"><strong>48k+</strong>Notified</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SMART REC STRIP -->
+  <div class="rec-strip" id="recStrip">
+    <div class="rec-head">
+      <div class="rec-flag-xl" id="recFlagXL"></div>
+      <div>
+        <div class="rec-title" id="recTitle">Best matches for you</div>
+        <div class="rec-subtitle" id="recSub">Based on your location, these embassies typically have the best availability</div>
+      </div>
+    </div>
+    <div class="rec-grid" id="recGrid"></div>
+    <div class="rec-why" id="recWhy"></div>
+  </div>
+
+  <div class="section-label">Browse All Schengen Countries</div>
+  <div class="alpha-nav" id="alphaNav"></div>
+  <div class="country-grid" id="countryGrid"></div>
+
+  <!-- APPOINTMENT PANEL -->
+  <div class="appointment-panel" id="apptPanel">
+    <div class="panel-header">
+      <div class="panel-country-info">
+        <div class="panel-flag" id="panelFlag"></div>
+        <div>
+          <div class="panel-country-name" id="panelName"></div>
+          <div class="panel-subtitle" id="panelSub"></div>
+        </div>
+      </div>
+      <button class="close-panel" onclick="closePanel()">✕</button>
+    </div>
+    <div class="loading-state" id="loadingState">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">
+        <strong id="loadTxt">Scanning Live Appointments...</strong>
+        <span id="loadSub">Connecting to embassy systems</span>
+      </div>
+      <div class="loading-steps">
+        <div class="ls" id="ls1">🔗 Connecting to embassy portal...</div>
+        <div class="ls" id="ls2">🔍 Scanning available dates...</div>
+        <div class="ls" id="ls3">✅ Fetching real-time slots...</div>
+      </div>
+    </div>
+    <div class="appointments-content" id="apptContent">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <div style="font-size:14px;color:var(--muted);">Showing <strong id="apptCount" style="color:var(--navy)"></strong> — unlock all with a plan</div>
+        <div style="background:#e8f8f0;color:#1a9e6b;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;">🔴 LIVE</div>
+      </div>
+      <div class="appts-grid" id="apptGrid"></div>
+      <div class="more-hint">🔒 <strong>8 more slots available</strong> — Subscribe to unlock all appointments + instant notifications</div>
+      <div class="panel-actions">
+        <button class="btn btn-primary" id="bookBtn" onclick="openBookModal()" disabled>📅 Select an Appointment to Continue</button>
+        <button class="btn btn-notify" onclick="openNotifyModal()">🔔 Notify Me</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GEO TOAST -->
+<div class="geo-toast" id="geoToast">
+  <span id="toastFlag"></span>
+  <span id="toastMsg"></span>
+</div>
+
+<!-- BOOK MODAL -->
+<div class="modal-overlay" id="bookModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('bookModal')">✕</button>
+    <div class="step-dots"><div class="sdot active" id="d0"></div><div class="sdot" id="d1"></div><div class="sdot" id="d2"></div></div>
+
+    <div class="mstep active" id="s1">
+      <div class="modal-icon">📅</div>
+      <div class="modal-title">Choose Your Date</div>
+      <div class="modal-sub" id="calSub"></div>
+      <div class="cal-header">
+        <button class="cal-nav" onclick="changeMonth(-1)">←</button>
+        <div class="cal-month-label" id="calLabel"></div>
+        <button class="cal-nav" onclick="changeMonth(1)">→</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div id="tsWrap" style="display:none;">
+        <div style="margin-top:20px;margin-bottom:12px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:1px;">SELECT TIME SLOT</div>
+        <div class="time-slots" id="timeSlots"></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:24px;" id="calNext" onclick="goStep(2)" disabled>Continue to Payment →</button>
+    </div>
+
+    <div class="mstep" id="s2">
+      <div class="modal-icon">💳</div>
+      <div class="modal-title">Choose Your Plan</div>
+      <div class="modal-sub">One-time booking or subscribe for ongoing access & real-time alerts</div>
+      <div class="price-grid">
+        <div class="pcard" onclick="pickPlan(this,'one-time')"><div class="plabel">ONE-TIME</div><div class="pamount">$10</div><div class="pdesc">Single appointment booking</div></div>
+        <div class="pcard popular" onclick="pickPlan(this,'6mo')"><div class="plabel">6 MONTHS</div><div class="pamount">$29</div><div class="pdesc">Unlimited alerts + booking</div></div>
+        <div class="pcard" onclick="pickPlan(this,'1yr')"><div class="plabel">1 YEAR</div><div class="pamount">$49</div><div class="pdesc">Best value · All features</div></div>
+      </div>
+      <div id="planInfo" style="background:#f8f4ee;border-radius:12px;padding:16px;margin-bottom:20px;font-size:13px;color:var(--muted);display:none;" id="planInfo">
+        <div id="planInfoTxt"></div>
+      </div>
+      <div class="fgroup"><label class="flabel">Card Number</label><input class="finput" type="text" placeholder="4242 4242 4242 4242" maxlength="19" id="cardNum" oninput="fmtCard(this)"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="fgroup"><label class="flabel">Expiry</label><input class="finput" type="text" placeholder="MM/YY" maxlength="5" id="cardExp" oninput="fmtExp(this)"></div>
+        <div class="fgroup"><label class="flabel">CVV</label><input class="finput" type="text" placeholder="123" maxlength="3"></div>
+      </div>
+      <div class="fgroup"><label class="flabel">Name on Card</label><input class="finput" type="text" placeholder="John Smith"></div>
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button class="btn" style="background:#f0f0f0;color:var(--text);" onclick="goStep(1)">← Back</button>
+        <button class="btn btn-primary" style="flex:1;" id="payBtn" onclick="doPay()" disabled>Pay & Book Appointment</button>
+      </div>
+      <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--muted);">🔒 Secured by 256-bit SSL encryption</div>
+    </div>
+
+    <div class="mstep" id="s3">
+      <div class="ok-icon">✓</div>
+      <div style="text-align:center;margin-bottom:20px;">
+        <div class="modal-title" style="text-align:center;">Appointment Confirmed!</div>
+        <div class="modal-sub" style="text-align:center;margin-bottom:0;">Confirmation sent to your email</div>
+      </div>
+      <div class="sdetails">
+        <div class="srow"><span>Country</span><span id="okCountry">—</span></div>
+        <div class="srow"><span>Date</span><span id="okDate">—</span></div>
+        <div class="srow"><span>Time</span><span id="okTime">—</span></div>
+        <div class="srow"><span>Plan</span><span id="okPlan">—</span></div>
+        <div class="srow"><span>Ref #</span><span id="okRef">—</span></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="closeModal('bookModal')">Done 🎉</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFY MODAL -->
+<div class="modal-overlay" id="notifyModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('notifyModal')">✕</button>
+    <div class="mstep active" id="ns1">
+      <div class="modal-icon">🔔</div>
+      <div class="modal-title">Get Instant Alerts</div>
+      <div class="modal-sub">We'll notify you the moment a slot opens for <strong id="notifyFor">your country</strong></div>
+      <div class="nfeats">
+        <div class="nfeat"><div class="nfeat-icon">⚡</div><div><div class="nfeat-label">Instant Notifications</div><div class="nfeat-desc">Alerted within seconds of a new slot appearing</div></div></div>
+        <div class="nfeat"><div class="nfeat-icon">📱</div><div><div class="nfeat-label">Email & SMS Alerts</div><div class="nfeat-desc">Choose your preferred channel</div></div></div>
+        <div class="nfeat"><div class="nfeat-icon">🌍</div><div><div class="nfeat-label">Multi-Country Monitoring</div><div class="nfeat-desc">Track slots across multiple Schengen countries</div></div></div>
+      </div>
+      <div class="price-grid" style="margin-bottom:20px;">
+        <div class="pcard" onclick="pickNPlan(this,'one-time')"><div class="plabel">ONE-TIME</div><div class="pamount">$10</div><div class="pdesc">1 country · 30 days</div></div>
+        <div class="pcard popular" onclick="pickNPlan(this,'6mo')"><div class="plabel">6 MONTHS</div><div class="pamount">$29</div><div class="pdesc">Unlimited countries</div></div>
+        <div class="pcard" onclick="pickNPlan(this,'1yr')"><div class="plabel">1 YEAR</div><div class="pamount">$49</div><div class="pdesc">Priority + instant alerts</div></div>
+      </div>
+      <div class="flabel">Notify me via</div>
+      <div class="ntabs">
+        <div class="ntab active" onclick="switchNTab('email',this)">📧 Email</div>
+        <div class="ntab" onclick="switchNTab('sms',this)">📱 SMS</div>
+        <div class="ntab" onclick="switchNTab('both',this)">⚡ Both</div>
+      </div>
+      <div class="fgroup" id="eGroup"><label class="flabel">Email Address</label><input class="finput" type="email" placeholder="you@example.com"></div>
+      <div class="fgroup" id="pGroup" style="display:none;"><label class="flabel">Phone Number</label><input class="finput" type="tel" placeholder="+1 555 000 0000"></div>
+      <button class="btn btn-primary" style="width:100%;" onclick="doNotify()">🔔 Activate Notifications</button>
+    </div>
+    <div class="mstep" id="ns2">
+      <div class="ok-icon" style="background:linear-gradient(135deg,var(--gold),var(--gold2));">🔔</div>
+      <div style="text-align:center;">
+        <div class="modal-title" style="text-align:center;">You're All Set!</div>
+        <div class="modal-sub" style="text-align:center;margin-bottom:20px;">We'll alert you the instant a slot opens</div>
+      </div>
+      <div class="sdetails">
+        <div class="srow"><span>Country</span><span id="nokCountry">—</span></div>
+        <div class="srow"><span>Alert Via</span><span id="nokMethod">Email</span></div>
+        <div class="srow"><span>Plan</span><span id="nokPlan">—</span></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="closeModal('notifyModal')">Done 🎉</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  COUNTRY DATA
+// ============================================================
+const countries = [
+  {name:'Austria',      flag:'🇦🇹',slots:'high',count:8 },
+  {name:'Belgium',      flag:'🇧🇪',slots:'low', count:2 },
+  {name:'Croatia',      flag:'🇭🇷',slots:'high',count:12},
+  {name:'Czech Republic',flag:'🇨🇿',slots:'none',count:0},
+  {name:'Denmark',      flag:'🇩🇰',slots:'low', count:1 },
+  {name:'Estonia',      flag:'🇪🇪',slots:'high',count:6 },
+  {name:'Finland',      flag:'🇫🇮',slots:'none',count:0 },
+  {name:'France',       flag:'🇫🇷',slots:'low', count:3 },
+  {name:'Germany',      flag:'🇩🇪',slots:'none',count:0 },
+  {name:'Greece',       flag:'🇬🇷',slots:'high',count:15},
+  {name:'Hungary',      flag:'🇭🇺',slots:'low', count:2 },
+  {name:'Iceland',      flag:'🇮🇸',slots:'high',count:9 },
+  {name:'Italy',        flag:'🇮🇹',slots:'low', count:1 },
+  {name:'Latvia',       flag:'🇱🇻',slots:'high',count:7 },
+  {name:'Liechtenstein',flag:'🇱🇮',slots:'high',count:5 },
+  {name:'Lithuania',    flag:'🇱🇹',slots:'none',count:0 },
+  {name:'Luxembourg',   flag:'🇱🇺',slots:'low', count:2 },
+  {name:'Malta',        flag:'🇲🇹',slots:'high',count:11},
+  {name:'Netherlands',  flag:'🇳🇱',slots:'none',count:0 },
+  {name:'Norway',       flag:'🇳🇴',slots:'low', count:2 },
+  {name:'Poland',       flag:'🇵🇱',slots:'high',count:8 },
+  {name:'Portugal',     flag:'🇵🇹',slots:'low', count:3 },
+  {name:'Slovakia',     flag:'🇸🇰',slots:'high',count:6 },
+  {name:'Slovenia',     flag:'🇸🇮',slots:'none',count:0 },
+  {name:'Spain',        flag:'🇪🇸',slots:'low', count:2 },
+  {name:'Sweden',       flag:'🇸🇪',slots:'high',count:10},
+  {name:'Switzerland',  flag:'🇨🇭',slots:'low', count:1 },
+];
+
+// ============================================================
+//  GEOLOCATION RECOMMENDATION DATABASE
+//  Maps ISO country code → {primary:[], others:[], reason, originFlag, originName}
+// ============================================================
+const GEO = {
+  IN:{flag:'🇮🇳',name:'India',        primary:['Germany','France','Spain'],     others:['Italy','Greece','Portugal'],    reason:'From India: Germany VFS has the highest visa quota. France & Spain are top tourist destinations for Indian applicants.'},
+  PK:{flag:'🇵🇰',name:'Pakistan',     primary:['Germany','France','Italy'],     others:['Spain','Greece'],               reason:'From Pakistan: Germany & France typically have the most availability and process applications faster.'},
+  BD:{flag:'🇧🇩',name:'Bangladesh',   primary:['Germany','Italy','Greece'],     others:['Austria','Hungary'],            reason:'From Bangladesh: Germany & Italy are most commonly applied for with relatively higher quotas.'},
+  LK:{flag:'🇱🇰',name:'Sri Lanka',    primary:['Germany','France','Italy'],     others:['Greece','Malta'],               reason:'From Sri Lanka: Germany and France have dedicated VFS centers in Colombo.'},
+  NP:{flag:'🇳🇵',name:'Nepal',        primary:['Germany','France','Switzerland'],others:['Austria','Italy'],             reason:'From Nepal: Switzerland, Germany & France are the most popular Schengen destinations.'},
+  CN:{flag:'🇨🇳',name:'China',        primary:['France','Germany','Italy'],     others:['Spain','Netherlands'],          reason:'From China: French & German consulates have the highest capacity for Chinese applicants.'},
+  JP:{flag:'🇯🇵',name:'Japan',        primary:['France','Italy','Germany'],     others:['Spain','Austria'],              reason:'From Japan: Fast processing across most Schengen embassies. France is top choice for tourism.'},
+  KR:{flag:'🇰🇷',name:'South Korea',  primary:['France','Germany','Italy'],     others:['Spain','Netherlands'],          reason:'From South Korea: Embassy Direct appointments are typically available via France & Germany.'},
+  PH:{flag:'🇵🇭',name:'Philippines',  primary:['Italy','Germany','Spain'],      others:['France','Greece'],              reason:'From Philippines: Italy has large Filipino diaspora links; Germany & Spain also have high quotas.'},
+  VN:{flag:'🇻🇳',name:'Vietnam',      primary:['France','Germany','Italy'],     others:['Spain','Czech Republic'],       reason:'From Vietnam: France has historical ties; Germany & Italy process applications efficiently.'},
+  TH:{flag:'🇹🇭',name:'Thailand',     primary:['Germany','France','Italy'],     others:['Spain','Greece'],               reason:'From Thailand: VFS centers in Bangkok cover Germany, France, and Italy with good availability.'},
+  ID:{flag:'🇮🇩',name:'Indonesia',    primary:['Germany','France','Netherlands'],others:['Italy','Spain'],               reason:'From Indonesia: Netherlands & Germany are historically most accessible; France covers tourism well.'},
+  MY:{flag:'🇲🇾',name:'Malaysia',     primary:['Germany','France','Italy'],     others:['Netherlands','Spain'],          reason:'From Malaysia: Multiple Schengen consulates in KL with Germany & France leading on slots.'},
+  AE:{flag:'🇦🇪',name:'UAE',          primary:['Germany','France','Spain'],     others:['Italy','Greece','Netherlands'], reason:'From UAE: All major Schengen countries have consulates in Dubai & Abu Dhabi — excellent availability.'},
+  SA:{flag:'🇸🇦',name:'Saudi Arabia', primary:['France','Germany','Spain'],     others:['Italy','Greece'],               reason:'From Saudi Arabia: French & German consulates in Riyadh/Jeddah have regular slots.'},
+  EG:{flag:'🇪🇬',name:'Egypt',        primary:['Germany','Italy','France'],     others:['Greece','Spain'],               reason:'From Egypt: Italy and Germany process the most Egyptian applications with multiple VFS points.'},
+  TR:{flag:'🇹🇷',name:'Turkey',       primary:['Germany','France','Italy'],     others:['Greece','Netherlands'],         reason:'From Turkey: Germany has the largest Turkish consular network in the Schengen zone.'},
+  JO:{flag:'🇯🇴',name:'Jordan',       primary:['Germany','France','Italy'],     others:['Austria','Spain'],              reason:'From Jordan: Germany & France have strong embassy presence in Amman.'},
+  LB:{flag:'🇱🇧',name:'Lebanon',      primary:['France','Germany','Italy'],     others:['Greece','Spain'],               reason:'From Lebanon: France has historical ties and significant consular capacity in Beirut.'},
+  IR:{flag:'🇮🇷',name:'Iran',         primary:['Germany','France','Italy'],     others:['Austria','Spain'],              reason:'From Iran: Germany & France have visa sections operating via third-party VFS centers.'},
+  KZ:{flag:'🇰🇿',name:'Kazakhstan',   primary:['Germany','France','Italy'],     others:['Poland','Austria'],             reason:'From Kazakhstan: Germany & France are the most accessible Schengen embassies in Almaty/Astana.'},
+  UZ:{flag:'🇺🇿',name:'Uzbekistan',   primary:['Germany','France','Poland'],    others:['Italy','Austria'],              reason:'From Uzbekistan: Germany & Poland have the most consistent slots from Tashkent.'},
+  AZ:{flag:'🇦🇿',name:'Azerbaijan',   primary:['Germany','France','Italy'],     others:['Austria','Hungary'],            reason:'From Azerbaijan: Germany and France cover the highest volume of applications from Baku.'},
+  RU:{flag:'🇷🇺',name:'Russia',       primary:['Finland','Estonia','Latvia'],   others:['Germany','France'],             reason:'From Russia: Finland, Estonia & Latvia are nearest Schengen countries with active visa processing.'},
+  UA:{flag:'🇺🇦',name:'Ukraine',      primary:['Germany','Poland','France'],    others:['Italy','Austria'],              reason:'From Ukraine: Poland & Germany are closest geographically and have high slot availability.'},
+  NG:{flag:'🇳🇬',name:'Nigeria',      primary:['Germany','France','Spain'],     others:['Italy','Netherlands'],          reason:'From Nigeria: Germany & France have dedicated VFS centres in Lagos and Abuja with regular slots.'},
+  GH:{flag:'🇬🇭',name:'Ghana',        primary:['Germany','France','Italy'],     others:['Spain','Netherlands'],          reason:'From Ghana: Germany & France VFS in Accra cover the most applications.'},
+  KE:{flag:'🇰🇪',name:'Kenya',        primary:['Germany','France','Italy'],     others:['Spain','Netherlands'],          reason:'From Kenya: German & French embassies in Nairobi have robust visa sections.'},
+  ZA:{flag:'🇿🇦',name:'South Africa', primary:['Germany','France','Italy'],     others:['Spain','Netherlands'],          reason:'From South Africa: Major Schengen embassies in Pretoria/Cape Town. Germany leads on quota.'},
+  ET:{flag:'🇪🇹',name:'Ethiopia',     primary:['Germany','France','Italy'],     others:['Austria','Spain'],              reason:'From Ethiopia: Germany has the busiest Schengen embassy in Addis Ababa.'},
+  US:{flag:'🇺🇸',name:'United States',primary:['Germany','France','Italy'],     others:['Spain','Netherlands','Greece'], reason:'From USA: Visa processing is generally fast. Germany & France process the quickest from US cities.'},
+  CA:{flag:'🇨🇦',name:'Canada',       primary:['France','Germany','Italy'],     others:['Spain','Netherlands'],          reason:'From Canada: French consulates in Montreal & Toronto have high capacity. Germany is close second.'},
+  BR:{flag:'🇧🇷',name:'Brazil',       primary:['Italy','Germany','France'],     others:['Spain','Portugal'],             reason:'From Brazil: Italy has historical ties; Portugal & Spain are popular for Brazilian travelers.'},
+  MX:{flag:'🇲🇽',name:'Mexico',       primary:['France','Germany','Spain'],     others:['Italy','Netherlands'],          reason:'From Mexico: France & Spain are top choices; German consulate in Mexico City also has good slots.'},
+  AR:{flag:'🇦🇷',name:'Argentina',    primary:['Italy','Germany','France'],     others:['Spain','Portugal'],             reason:'From Argentina: Italy has the strongest historical connection; Germany & Spain are strong alternatives.'},
+  GB:{flag:'🇬🇧',name:'United Kingdom',primary:['France','Germany','Spain'],    others:['Italy','Netherlands'],          reason:'From UK: Schengen visa now required. France (Paris) has the most slots given geographic proximity.'},
+  DEFAULT:{flag:'🌍',name:'your country',primary:['Germany','France','Spain'],  others:['Italy','Netherlands','Greece'], reason:'These are the most commonly applied-to Schengen countries with the highest slot availability globally.'},
+};
+
+const APPTS = [
+  {date:'Wed, 12 Mar',time:'09:30 AM',location:'VFS Global Centre',type:'Tourist Visa',tag:'available'},
+  {date:'Thu, 13 Mar',time:'02:15 PM',location:'Embassy Direct',   type:'Tourist Visa',tag:'limited'},
+];
+const TIMES = ['09:00 AM','09:30 AM','10:00 AM','10:30 AM','11:00 AM','02:00 PM','02:30 PM','03:00 PM','03:30 PM'];
+const UNAVAIL = ['10:30 AM','03:00 PM'];
+
+// ============================================================
+//  STATE
+// ============================================================
+let selCountry=null,selAppt=null,selPlan=null,notifyPlan=null,notifyMethod='email';
+let selDate=null,selTime=null,curMonth=new Date(),userGeo=null;
+
+// ============================================================
+//  GEOLOCATION — IP-based, two-API fallback
+// ============================================================
+async function detectLocation(){
+  try{
+    const r = await fetch('https://ipapi.co/json/',{signal:AbortSignal.timeout(6000)});
+    if(!r.ok) throw 0;
+    const d = await r.json();
+    if(d?.country_code) return applyGeo(d.country_code.toUpperCase(), d.country_name, d.city||'');
+  }catch(e){}
+  try{
+    const r = await fetch('https://api.ipdata.co?api-key=test',{signal:AbortSignal.timeout(5000)});
+    if(!r.ok) throw 0;
+    const d = await r.json();
+    if(d?.country_code) return applyGeo(d.country_code.toUpperCase(), d.country_name, d.city||'');
+  }catch(e){}
+  // Last resort: use browser timezone to guess region
+  guessByTimezone();
+}
+
+function guessByTimezone(){
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  let code = 'DEFAULT';
+  if(tz.includes('Asia/Kolkata')||tz.includes('Asia/Calcutta')) code='IN';
+  else if(tz.includes('Asia/Karachi')) code='PK';
+  else if(tz.includes('Asia/Dhaka')) code='BD';
+  else if(tz.includes('Asia/Dubai')) code='AE';
+  else if(tz.includes('America/New_York')||tz.includes('America/Chicago')||tz.includes('America/Los_Angeles')) code='US';
+  else if(tz.includes('Europe/London')) code='GB';
+  else if(tz.includes('Asia/Shanghai')||tz.includes('Asia/Beijing')) code='CN';
+  else if(tz.includes('Asia/Tokyo')) code='JP';
+  else if(tz.includes('Africa/Lagos')) code='NG';
+  applyGeo(code, GEO[code]?.name||'your location', '', true);
+}
+
+function applyGeo(code, fullName, city, guessed=false){
+  const geo = GEO[code] || GEO.DEFAULT;
+  userGeo = {code, fullName, city, geo};
+
+  // Update banner
+  document.getElementById('locSpinner').style.display='none';
+  document.getElementById('locDetText').style.display='none';
+  document.getElementById('locFlagEl').textContent = geo.flag;
+  document.getElementById('locFlagEl').style.display='inline';
+  document.getElementById('locTextEl').style.display='block';
+  document.getElementById('locCountry').textContent = fullName || geo.name;
+  document.getElementById('locCity').textContent = city
+    ? `${city} · Showing recommended slots for you`
+    : (guessed ? 'Timezone-based estimate · Showing recommended slots' : 'Showing recommended slots for you');
+
+  // Toast
+  document.getElementById('toastFlag').textContent = geo.flag;
+  document.getElementById('toastMsg').innerHTML = `Detected <strong>${fullName||geo.name}</strong> — showing your best slots`;
+  const toast = document.getElementById('geoToast');
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'), 4500);
+
+  // Build recommendation strip
+  buildRecStrip(geo, fullName||geo.name);
+
+  // Rebuild grid with sorted/highlighted countries
+  buildGrid();
+}
+
+// ============================================================
+//  RECOMMENDATION STRIP
+// ============================================================
+function buildRecStrip(geo, displayName){
+  document.getElementById('recFlagXL').textContent = geo.flag;
+  document.getElementById('recTitle').textContent = `Best Schengen slots for ${displayName} citizens`;
+  document.getElementById('recSub').textContent = 'Top-recommended embassies based on your location & current availability';
+  document.getElementById('recWhy').textContent = '📍 ' + geo.reason;
+
+  const grid = document.getElementById('recGrid');
+  grid.innerHTML='';
+  const all = [...geo.primary.map(n=>({n,star:true})), ...geo.others.map(n=>({n,star:false}))];
+  all.forEach(({n,star})=>{
+    const c = countries.find(x=>x.name===n); if(!c) return;
+    const slotTxt = c.slots==='none'?'❌ No slots':c.slots==='low'?`⚡ ${c.count} slots`:`✅ ${c.count} slots`;
+    const btn = document.createElement('div');
+    btn.className = 'rec-btn'+(star?' star':'');
+    btn.innerHTML = `<span class="rbflag">${c.flag}</span>
+      <div><div class="rbname">${c.name}</div><div class="rbslots">${slotTxt}</div></div>`;
+    btn.onclick = ()=> autoSelectCountry(c.name);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('recStrip').classList.add('visible');
+}
+
+function autoSelectCountry(name){
+  buildGrid('','',name);
+  document.getElementById('countryGrid').scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>{
+    document.querySelectorAll('.country-card').forEach(card=>{
+      if(card.querySelector('.country-name')?.textContent===name) card.click();
+    });
+  },300);
+}
+
+// ============================================================
+//  ALPHA NAV
+// ============================================================
+function buildAlpha(){
+  const nav=document.getElementById('alphaNav'); nav.innerHTML='';
+  const used=new Set(countries.map(c=>c.name[0].toUpperCase()));
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l=>{
+    const btn=document.createElement('button');
+    btn.className='alpha-btn'+(used.has(l)?' has-country':'');
+    btn.textContent=l;
+    btn.onclick=()=>{
+      document.querySelectorAll('.alpha-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('countrySearch').value='';
+      document.getElementById('searchClear').style.display='none';
+      buildGrid('',l);
+    };
+    nav.appendChild(btn);
+  });
+}
+
+// ============================================================
+//  COUNTRY GRID
+// ============================================================
+function buildGrid(search='', letter='', autoSel=''){
+  const grid=document.getElementById('countryGrid'); grid.innerHTML='';
+
+  let list = countries.filter(c=>{
+    if(letter) return c.name[0].toUpperCase()===letter;
+    if(search) return c.name.toLowerCase().includes(search.toLowerCase());
+    return true;
+  });
+
+  if(!list.length){ grid.innerHTML='<div class="no-results">🔍 No countries found</div>'; return; }
+
+  // Sort recommended first when no filter
+  let primary=[], recAll=[];
+  if(userGeo && !letter && !search){
+    primary = userGeo.geo.primary;
+    recAll  = [...userGeo.geo.primary, ...userGeo.geo.others];
+    list.sort((a,b)=>{
+      const ai=recAll.indexOf(a.name), bi=recAll.indexOf(b.name);
+      if(ai!==-1&&bi!==-1) return ai-bi;
+      if(ai!==-1) return -1; if(bi!==-1) return 1;
+      return a.name.localeCompare(b.name);
+    });
+  }
+
+  list.forEach((c,i)=>{
+    const nearYou = primary.includes(c.name);
+    const card=document.createElement('div');
+    card.className='country-card'+(nearYou?' near-you':'');
+    card.style.animationDelay=(i*.035)+'s';
+    const sc=c.slots==='high'?'slots-high':c.slots==='low'?'slots-low':'slots-none';
+    const dc=c.slots==='high'?'dot-high':c.slots==='low'?'dot-low':'dot-none';
+    card.innerHTML=`
+      ${nearYou?'<div class="near-badge">📍 Near You</div>':''}
+      <span class="flag">${c.flag}</span>
+      <div class="country-name">${c.name}</div>
+      <div class="slots-indicator ${sc}">
+        <div class="avail-dot ${dc}"></div>${c.slots==='none'?'No Slots':`${c.count} Slots`}
+      </div>`;
+    card.onclick=()=>pickCountry(c,card);
+    grid.appendChild(card);
+    if(autoSel&&c.name===autoSel) setTimeout(()=>pickCountry(c,card),80);
+  });
+}
+
+// ============================================================
+//  SELECT COUNTRY → LOADING → PANEL
+// ============================================================
+function pickCountry(country,card){
+  document.querySelectorAll('.country-card').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');
+  selCountry=country; selAppt=null;
+  document.getElementById('bookBtn').disabled=true;
+  document.getElementById('bookBtn').textContent='📅 Select an Appointment to Continue';
+
+  const panel=document.getElementById('apptPanel');
+  panel.classList.add('visible');
+  document.getElementById('panelFlag').textContent=country.flag;
+  document.getElementById('panelName').textContent=country.name;
+  document.getElementById('panelSub').textContent=`Schengen Visa · ${country.name} Embassy / VFS`;
+  document.getElementById('loadingState').style.display='block';
+  document.getElementById('apptContent').classList.remove('visible');
+  document.getElementById('loadTxt').textContent=`Scanning ${country.name} Appointments...`;
+  document.getElementById('loadSub').textContent='Connecting to embassy systems';
+
+  const steps=['ls1','ls2','ls3'];
+  steps.forEach(id=>{document.getElementById(id).className='ls';});
+  let si=0;
+  const iv=setInterval(()=>{
+    if(si<steps.length){
+      if(si>0) document.getElementById(steps[si-1]).className='ls done';
+      document.getElementById(steps[si]).className='ls active';
+      si++;
+    } else clearInterval(iv);
+  },520);
+
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>{
+    clearInterval(iv);
+    steps.forEach(id=>{document.getElementById(id).className='ls done';});
+    document.getElementById('loadingState').style.display='none';
+    buildAppts(country);
+    document.getElementById('apptContent').classList.add('visible');
+  },1900);
+}
+
+function closePanel(){
+  document.getElementById('apptPanel').classList.remove('visible');
+  document.querySelectorAll('.country-card').forEach(c=>c.classList.remove('selected'));
+  selCountry=null; selAppt=null;
+}
+
+// ============================================================
+//  APPOINTMENT CARDS
+// ============================================================
+function buildAppts(country){
+  const grid=document.getElementById('apptGrid'); grid.innerHTML='';
+  if(country.slots==='none'){
+    grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);">
+      😔 <strong style="color:var(--navy);display:block;font-size:18px;margin-bottom:8px;">No slots available right now</strong>
+      Set up a notification to be alerted when slots open.
+    </div>`;
+    document.getElementById('bookBtn').style.display='none'; return;
+  }
+  document.getElementById('bookBtn').style.display='';
+  document.getElementById('apptCount').textContent=`${APPTS.length} available slots`;
+  APPTS.forEach(a=>{
+    const card=document.createElement('div');
+    card.className='appt-card';
+    card.innerHTML=`<div class="appt-date">${a.date}</div>
+      <div class="appt-time">${a.time}</div>
+      <div class="appt-meta"><span>📍 ${a.location}</span><span>📋 ${a.type}</span></div>
+      <span class="appt-tag ${a.tag==='available'?'tag-avail':'tag-limit'}">
+        ${a.tag==='available'?'✓ Available':'⚡ Limited'}</span>`;
+    card.onclick=()=>pickAppt(a,card);
+    grid.appendChild(card);
+  });
+}
+
+function pickAppt(appt,card){
+  document.querySelectorAll('.appt-card').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected'); selAppt=appt;
+  const btn=document.getElementById('bookBtn');
+  btn.disabled=false;
+  btn.textContent=`📅 Book ${appt.date} at ${appt.time}`;
+}
+
+// ============================================================
+//  MODALS
+// ============================================================
+function openBookModal(){
+  if(!selAppt) return;
+  document.getElementById('calSub').textContent=`${selCountry.name} · Pre-selected: ${selAppt.date}`;
+  curMonth=new Date(); buildCal(); goStep(1);
+  document.getElementById('bookModal').classList.add('open');
+}
+function openNotifyModal(){
+  const n=selCountry?selCountry.name:'your country';
+  document.getElementById('notifyFor').textContent=n;
+  document.getElementById('nokCountry').textContent=n;
+  showNStep(1);
+  document.getElementById('notifyModal').classList.add('open');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o) o.classList.remove('open');});
+});
+
+function goStep(n){
+  document.querySelectorAll('.mstep').forEach((s,i)=>s.classList.toggle('active',i===n-1));
+  [0,1,2].forEach(i=>{
+    const d=document.getElementById('d'+i);
+    d.classList.remove('active','done');
+    if(i<n-1) d.classList.add('done');
+    else if(i===n-1) d.classList.add('active');
+  });
+}
+
+// ============================================================
+//  CALENDAR
+// ============================================================
+function buildCal(){
+  const grid=document.getElementById('calGrid'); grid.innerHTML='';
+  ['SUN','MON','TUE','WED','THU','FRI','SAT'].forEach(d=>{
+    const el=document.createElement('div'); el.className='cal-dname'; el.textContent=d; grid.appendChild(el);
+  });
+  const yr=curMonth.getFullYear(), mo=curMonth.getMonth();
+  const today=new Date(); today.setHours(0,0,0,0);
+  const firstDay=new Date(yr,mo,1).getDay();
+  const dim=new Date(yr,mo+1,0).getDate();
+  const apptDays=[12,13,18,21,25];
+  document.getElementById('calLabel').textContent=curMonth.toLocaleString('en',{month:'long',year:'numeric'});
+  for(let i=0;i<firstDay;i++){const e=document.createElement('div');e.className='cal-day empty';grid.appendChild(e);}
+  for(let d=1;d<=dim;d++){
+    const el=document.createElement('div');
+    const td=new Date(yr,mo,d);
+    const past=td<today, isToday=td.getTime()===today.getTime(), hasA=apptDays.includes(d);
+    let cls='cal-day';
+    if(past) cls+=' past'; else if(hasA) cls+=' has-appt avail'; else cls+=' avail';
+    if(isToday) cls+=' today';
+    el.className=cls; el.textContent=d;
+    if(!past) el.onclick=()=>pickDay(el,yr,mo,d);
+    grid.appendChild(el);
+  }
+}
+
+function pickDay(el,y,m,d){
+  document.querySelectorAll('.cal-day').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected'); selDate=new Date(y,m,d); selTime=null;
+  document.getElementById('calNext').disabled=true;
+  buildTS(); document.getElementById('tsWrap').style.display='block';
+}
+function buildTS(){
+  const w=document.getElementById('timeSlots'); w.innerHTML='';
+  TIMES.forEach(t=>{
+    const el=document.createElement('div');
+    const u=UNAVAIL.includes(t);
+    el.className='tslot'+(u?' unavail':''); el.textContent=t;
+    if(!u) el.onclick=()=>pickTime(el,t);
+    w.appendChild(el);
+  });
+}
+function pickTime(el,t){
+  document.querySelectorAll('.tslot').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected'); selTime=t;
+  document.getElementById('calNext').disabled=false;
+}
+function changeMonth(dir){
+  curMonth.setMonth(curMonth.getMonth()+dir);
+  selDate=null;selTime=null;
+  document.getElementById('tsWrap').style.display='none';
+  document.getElementById('calNext').disabled=true;
+  buildCal();
+}
+
+// ============================================================
+//  PAYMENT
+// ============================================================
+function pickPlan(card,plan){
+  document.querySelectorAll('#s2 .pcard').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected'); selPlan=plan;
+  const info={
+    'one-time':'Single appointment booking · $10 one-time charge',
+    '6mo':'6-month subscription · Unlimited bookings + instant alerts · $29',
+    '1yr':'Annual subscription · All features + priority queue · $49/year',
+  };
+  document.getElementById('planInfoTxt').textContent=info[plan];
+  document.getElementById('planInfo').style.display='block';
+  chkPay();
+}
+function fmtCard(i){let v=i.value.replace(/\D/g,'').substring(0,16);i.value=v.replace(/(.{4})/g,'$1 ').trim();chkPay();}
+function fmtExp(i){let v=i.value.replace(/\D/g,'');if(v.length>=3)v=v.substring(0,2)+'/'+v.substring(2,4);i.value=v;chkPay();}
+function chkPay(){
+  const card=document.getElementById('cardNum').value.replace(/\s/g,'').length===16;
+  const exp=document.getElementById('cardExp').value.length===5;
+  document.getElementById('payBtn').disabled=!(selPlan&&card&&exp);
+}
+function doPay(){
+  const btn=document.getElementById('payBtn');
+  btn.textContent='⏳ Processing...'; btn.disabled=true;
+  setTimeout(()=>{
+    const pn={'one-time':'One-Time Booking ($10)','6mo':'6-Month Plan ($29)','1yr':'Annual Plan ($49)'};
+    document.getElementById('okCountry').textContent=selCountry?.name||'—';
+    document.getElementById('okDate').textContent=selDate?selDate.toLocaleDateString('en',{weekday:'short',month:'long',day:'numeric'}):selAppt?.date||'—';
+    document.getElementById('okTime').textContent=selTime||selAppt?.time||'—';
+    document.getElementById('okPlan').textContent=pn[selPlan]||'—';
+    document.getElementById('okRef').textContent='VT-'+Math.random().toString(36).substring(2,8).toUpperCase();
+    goStep(3); btn.textContent='Pay & Book Appointment'; btn.disabled=false;
+  },2000);
+}
+
+// ============================================================
+//  NOTIFY
+// ============================================================
+function showNStep(n){
+  document.getElementById('ns1').classList.toggle('active',n===1);
+  document.getElementById('ns2').classList.toggle('active',n===2);
+}
+function pickNPlan(card,plan){
+  document.querySelectorAll('#notifyModal .pcard').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected'); notifyPlan=plan;
+}
+function switchNTab(type,el){
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active'); notifyMethod=type;
+  document.getElementById('eGroup').style.display=(type==='email'||type==='both')?'block':'none';
+  document.getElementById('pGroup').style.display=(type==='sms'||type==='both')?'block':'none';
+}
+function doNotify(){
+  const pm={'one-time':'1 Country · 30 Days ($10)','6mo':'Unlimited · 6 Months ($29)','1yr':'Unlimited · 1 Year ($49)'};
+  const mm={email:'Email',sms:'SMS',both:'Email & SMS'};
+  document.getElementById('nokMethod').textContent=mm[notifyMethod]||'Email';
+  document.getElementById('nokPlan').textContent=pm[notifyPlan]||'Select a plan';
+  showNStep(2);
+}
+
+// ============================================================
+//  SEARCH
+// ============================================================
+document.getElementById('countrySearch').addEventListener('input',function(){
+  const v=this.value;
+  document.getElementById('searchClear').style.display=v?'block':'none';
+  document.querySelectorAll('.alpha-btn').forEach(b=>b.classList.remove('active'));
+  buildGrid(v);
+});
+document.getElementById('searchClear').addEventListener('click',function(){
+  document.getElementById('countrySearch').value='';
+  this.style.display='none'; buildGrid();
+});
+
+// ============================================================
+//  INIT
+// ============================================================
+buildAlpha();
+buildGrid();
+detectLocation(); // fires async; updates UI when ready
+</script>
+</body>
+</html>
